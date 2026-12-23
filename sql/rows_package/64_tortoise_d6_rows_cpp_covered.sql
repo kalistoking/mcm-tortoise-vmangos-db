@@ -4393,3 +4393,7 @@ UPDATE `creature_template` SET `script_name`='' WHERE `ai_name`='EventAI' AND `e
 
 -- High Priestess Arlokk: the four return delays have no caller after the rows above replace 3091013
 DELETE FROM `generic_scripts` WHERE `id` IN (3091014, 3091015, 3091016, 3091017);
+
+-- spell scripts this core serves with built-in C++, cleared where the rows above drive the spell (both would run)
+UPDATE `spell_template` SET `script_name`='' WHERE `entry` IN (16336)
+  AND `script_name` IN ('spell_haunting_phantoms');

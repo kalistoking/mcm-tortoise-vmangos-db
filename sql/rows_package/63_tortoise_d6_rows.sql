@@ -10433,3 +10433,7 @@ DELETE FROM `script_escort_data` WHERE `creature_id` = 9023
 -- The Great Masquerade: quest 6403 starts script 6403; the copy under 5503003 has no caller
 DELETE FROM `quest_start_scripts` WHERE `id` = 5503003
   AND NOT EXISTS (SELECT 1 FROM `quest_template` WHERE `StartScript` = 5503003);
+
+-- spell scripts this core serves with built-in C++, cleared where the rows above drive the spell (both would run)
+UPDATE `spell_template` SET `script_name`='' WHERE `entry` IN (23424, 28059, 28084, 28206, 29153)
+  AND `script_name` IN ('spell_gargoyle_stoneform', 'spell_grobbulus_mutagen_explosion', 'spell_nefarian_corrupted_totems', 'spell_thaddius_negative_charge_aura', 'spell_thaddius_positive_charge_aura');
