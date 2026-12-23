@@ -5,7 +5,7 @@
 -- ==============================================
 -- FILE: tortoise_script_bindings.sql
 -- ==============================================
--- Script names of Tortoise's spells, creatures, gameobjects and items on a world that was built without them.
+-- Script names of Tortoise's spells, creatures, gameobjects, items, areatriggers, maps and events on a world that was built without them.
 -- Only an empty name is filled; entries the rows package runs through rows are left out. Idempotent.
 
 UPDATE `spell_template` SET `script_name` = 'spell_adrift_strikes' WHERE `script_name` = '' AND `entry` IN (51068);
@@ -983,3 +983,17 @@ UPDATE `item_template` SET `script_name` = 'item_tauren_shrink' WHERE `script_na
 UPDATE `item_template` SET `script_name` = 'item_warlock_soulwell_ritual' WHERE `script_name` = '' AND `entry` IN (83003);
 UPDATE `item_template` SET `script_name` = 'item_winter_tree' WHERE `script_name` = '' AND `entry` IN (51250);
 UPDATE `item_template` SET `script_name` = 'shop_racechange' WHERE `script_name` = '' AND `entry` IN (50603, 50604, 50605, 50606, 50607, 50608, 50609, 50610, 50612, 50613);
+UPDATE `areatrigger_template` SET `script_name` = 'at_moonwhisper_missing_caravans' WHERE `script_name` = '' AND `id` IN (5660, 5661);
+UPDATE `map_template` SET `script_name` = 'instance_black_morass' WHERE `script_name` = '' AND `entry` IN (269);
+UPDATE `map_template` SET `script_name` = 'instance_crescent_grove' WHERE `script_name` = '' AND `entry` IN (802);
+UPDATE `map_template` SET `script_name` = 'instance_dragonmaw_retreat' WHERE `script_name` = '' AND `entry` IN (816);
+UPDATE `map_template` SET `script_name` = 'instance_emerald_sanctum' WHERE `script_name` = '' AND `entry` IN (807);
+UPDATE `map_template` SET `script_name` = 'instance_gilneas_city' WHERE `script_name` = '' AND `entry` IN (815);
+UPDATE `map_template` SET `script_name` = 'instance_karazhan_crypt' WHERE `script_name` = '' AND `entry` IN (800);
+UPDATE `map_template` SET `script_name` = 'instance_lower_karazhan_halls' WHERE `script_name` = '' AND `entry` IN (532);
+UPDATE `map_template` SET `script_name` = 'instance_scarlet_citadel' WHERE `script_name` = '' AND `entry` IN (45);
+UPDATE `map_template` SET `script_name` = 'instance_stormwind_vault' WHERE `script_name` = '' AND `entry` IN (35);
+UPDATE `map_template` SET `script_name` = 'instance_stormwrought_ruins' WHERE `script_name` = '' AND `entry` IN (818);
+UPDATE `scripted_event_id` SET `script_name` = 'event_awaken_archaedas' WHERE `script_name` = '' AND `id` IN (2268);
+UPDATE `scripted_event_id` SET `script_name` = 'event_awaken_stone_keeper' WHERE `script_name` = '' AND `id` IN (2228);
+UPDATE `scripted_event_id` SET `script_name` = 'event_free_pyroguard_emberseer' WHERE `script_name` = '' AND `id` IN (4884);
