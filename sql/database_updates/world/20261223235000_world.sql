@@ -1,0 +1,12 @@
+-- target: world
+-- migration: 20261223235000_world
+-- generated: 2026-12-23T23:50:00Z
+-- files: tortoise_no_forbidden_items.sql
+-- ==============================================
+-- FILE: tortoise_no_forbidden_items.sql
+-- ==============================================
+-- Tortoise has no list of items forbidden by content patch: its loot tables and vendors carry every row they
+-- list (for example items 835, 3777, 12353, 12354, 17019, 17195). The core drops loot and vendor rows whose
+-- item stands in forbidden_items, so the list is emptied.
+-- Idempotent; restart the world server after it.
+DELETE FROM `forbidden_items`;
