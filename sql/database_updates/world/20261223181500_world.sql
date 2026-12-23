@@ -1,0 +1,11 @@
+-- target: world
+-- migration: 20261223181500_world
+-- generated: 2026-12-23T18:15:00Z
+-- files: vaelastrasz_no_regen.sql
+-- ==============================================
+-- FILE: vaelastrasz_no_regen.sql
+-- ==============================================
+-- Vaelastrasz the Corrupt 13020 never has full health: both the C++ script and the script rows set 30% on spawn and
+-- on evade, and Tortoise switched his health and mana regeneration off. Without this flag he regenerates to 100%
+-- out of combat. CREATURE_STATIC_FLAG_NO_AUTOMATIC_REGEN = 0x400. Idempotent; restart the world server after it.
+UPDATE `creature_template` SET `static_flags1` = `static_flags1` | 1024 WHERE `entry` = 13020;
