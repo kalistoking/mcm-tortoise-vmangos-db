@@ -1,0 +1,11 @@
+-- target: world
+-- migration: 20261223210100_world
+-- generated: 2026-12-23T21:01:00Z
+-- files: tortoise_fishing_missing_condition.sql
+-- ==============================================
+-- FILE: tortoise_fishing_missing_condition.sql
+-- ==============================================
+-- Two fishing loot rows name a condition that exists nowhere. Tortoise skips such a row at load, so the item
+-- never drops there; the conversion cleared the condition instead, which made it drop for everyone.
+-- Idempotent; restart the world server after it.
+DELETE FROM `fishing_loot_template` WHERE (`entry`, `item`) IN ((5024, 56086), (5121, 56087)) AND `condition_id` = 0;
