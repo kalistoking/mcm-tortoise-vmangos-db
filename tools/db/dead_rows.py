@@ -62,7 +62,7 @@ RULES = [
      "NOT EXISTS (SELECT 1 FROM `gameobject_template` g WHERE (g.`type` = 2 AND g.`data3` = t.`entry`) OR (g.`type` = 10 AND g.`data19` = t.`entry`)) AND "
      "NOT EXISTS (SELECT 1 FROM `gossip_menu_option` o WHERE o.`action_menu_id` = t.`entry`)", 1, None),
     ("gossip_option_no_menu", "gossip_menu_option", "delete",
-     "NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`menu_id`)", 2, None),
+     "t.`menu_id` <> 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`menu_id`)", 2, None),
     ("go_questgiver_no_menu", "gameobject_template", "zero",
      "t.`type` = 2 AND t.`data3` > 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`data3`)", 63, "t.`data3` = 0"),
     ("go_goober_no_menu", "gameobject_template", "zero",

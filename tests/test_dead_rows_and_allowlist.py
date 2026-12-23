@@ -41,6 +41,10 @@ class DeadRows(unittest.TestCase):
         for user in ("`npc_text`", "`creature_template`", "`gameobject_template`", "`action_menu_id`"):
             self.assertIn(user, pred)
 
+    def test_default_gossip_menu_0_is_never_dead(self):
+        pred = dict((r[0], r[3]) for r in m.RULES)["gossip_option_no_menu"]
+        self.assertIn("t.`menu_id` <> 0", pred)
+
     def test_a_delete_rule_never_reads_its_own_table_outside_a_derived_table(self):
         # MariaDB error 1093: DELETE FROM t ... WHERE ... (SELECT .. FROM t ..) is refused unless the read is a derived table
         for name, table, kind, pred, _l, _z in m.RULES:
