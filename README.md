@@ -14,8 +14,8 @@ This repository is consumed by the installer of the core (`tools/testlab_pipelin
   the other three databases (vmangos base).
 - `sql/database_updates/`, `sql/wip_updates/` - later fixes: ordinary dated SQL updates applied on top of the base.
 - `sql/rows_package/` - the creature and instance scripts as database rows (conditions, generic scripts, hook-table rows, references, raid
-  creature rows), already contained in `sql/base/world`; the installer applies only its files 53 and 54 for the rows selections
-  without the raid modules.
+  creature rows). Files 10 to 62 are already contained in `sql/base/world`. The installer adds, after the database updates: for every
+  selection but `all` the files 65, 53 and 54; for `rows` and `both` also 63 and 66; for `rows` also 64.
 - `sql/create_databases.sql`, `sql/setup_databases.*` - create the four databases, load `sql/base` and apply the updates;
   `sql/check_update.py` - checks the updates.
 - `tools/db/`, `tests/` - the gates and checkers that the installer runs on the finished data (boot gate, area-trigger and AI-name
@@ -38,6 +38,8 @@ Databases created from prefix `P`: `P` (world), `P_characters`, `P_logon`, `P_lo
 reloaded; only migrations whose 14-digit timestamp is not in the `migrations` table are applied and recorded.
 
 ### Updates applied by the server, and the rules both share
+
+The folders are `world`, `character`, `auth` and `logs`.
 
 `mangosd` applies the folders of `sql/database_updates` when it starts (`Database.AutoUpdate.Enabled` and
 `Database.AutoUpdate.Path = <this repository>/sql/database_updates`), and follows

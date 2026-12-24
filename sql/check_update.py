@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """check_update.py - validate mcm-tortoise-vmangos-db migration files.
 
-Checks a database_updates/{world,character,auth} SQL file:
+Checks a database_updates/{world,character,auth,logs} SQL file:
   - filename is YYYYMMDDHHMMSS_<suffix>.sql with the suffix for its directory
-    (world -> _world, character -> _characters, auth -> _logon);
+    (world -> _world, character -> _characters, auth -> _logon,
+    logs -> _logs);
   - required header lines are present and match: -- target:, -- migration:,
     -- generated:, -- files:;
   - statements are idempotent: no bare INSERT INTO (use INSERT IGNORE / REPLACE
@@ -19,9 +20,9 @@ import os
 import re
 import sys
 
-TARGET_SUFFIX = {"world": "world", "character": "characters", "auth": "logon"}
+TARGET_SUFFIX = {"world": "world", "character": "characters", "auth": "logon", "logs": "logs"}
 SUFFIX_TARGET = {v: k for k, v in TARGET_SUFFIX.items()}
-NAME_RE = re.compile(r"^(\d{14})_(world|characters|logon)\.sql$")
+NAME_RE = re.compile(r"^(\d{14})_(world|characters|logon|logs)\.sql$")
 
 
 def strip_comments(text):
@@ -60,11 +61,11 @@ def check_file(path):
     parent = os.path.basename(os.path.dirname(p))
     m = NAME_RE.match(name)
     if not m:
-        return [f"{p}: filename must be YYYYMMDDHHMMSS_<world|characters|logon>.sql"]
+        return [f"{p}: filename must be YYYYMMDDHHMMSS_<world|characters|logon|logs>.sql"]
     suffix = m.group(2)
     target = SUFFIX_TARGET[suffix]
     if parent not in TARGET_SUFFIX:
-        problems.append(f"{p}: parent directory must be database_updates/world|character|auth (got {parent!r})")
+        problems.append(f"{p}: parent directory must be database_updates/world|character|auth|logs (got {parent!r})")
     elif TARGET_SUFFIX[parent] != suffix:
         problems.append(f"{p}: filename suffix _{suffix} does not match directory {parent} (expected _{TARGET_SUFFIX[parent]})")
     text = open(p, "r", encoding="utf-8", errors="replace").read()

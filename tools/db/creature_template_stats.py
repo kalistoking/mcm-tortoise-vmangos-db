@@ -27,7 +27,7 @@ def main():
     source, output = sys.argv[1], sys.argv[2]
     query = "SELECT %s FROM `%s`.`creature_template` ORDER BY `entry`" % (", ".join("`%s`" % c for c in COLUMNS), source)
     out = subprocess.run([mcm_env.mysql(), "-h127.0.0.1", "-P" + os.environ.get("MCM_DB_PORT", "3317"),
-                          "-u" + os.environ.get("MCM_DB_USER", "mangos"), "-N", "-B", "-e", query],
+                          "-u" + os.environ.get("MCM_DB_USER", "mangos"), "--default-character-set=utf8mb4", "-N", "-B", "-e", query],
                          capture_output=True, text=True, check=True).stdout
     rows = ["(%s)" % ",".join(line.split("\t")) for line in out.splitlines()]
     name = os.path.basename(output)[:-len(".sql")]

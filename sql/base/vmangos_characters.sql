@@ -215,6 +215,21 @@ LOCK TABLES `character_deleted_items` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `character_egg_loot`
+--
+
+DROP TABLE IF EXISTS `character_egg_loot`;
+CREATE TABLE `character_egg_loot` (
+  `id` int(10) unsigned NOT NULL,
+  `player_guid` int(10) unsigned NOT NULL,
+  `item_entry` int(10) unsigned NOT NULL,
+  `item_guid` int(10) unsigned NOT NULL,
+  `refunded` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_player` (`player_guid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
 -- Table structure for table `character_forgotten_skills`
 --
 

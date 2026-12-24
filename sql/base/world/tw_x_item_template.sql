@@ -26335,6 +26335,7 @@ INSERT INTO `tw_x_item_template` VALUES
 (92006,NULL),
 (92007,NULL),
 (92008,NULL),
+(92010,'item_easter_egg'),
 (92011,NULL),
 (92012,NULL),
 (92013,NULL),

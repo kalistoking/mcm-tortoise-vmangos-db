@@ -4397,3 +4397,8 @@ DELETE FROM `generic_scripts` WHERE `id` IN (3091014, 3091015, 3091016, 3091017)
 -- spell scripts this core serves with built-in C++, cleared where the rows above drive the spell (both would run)
 UPDATE `spell_template` SET `script_name`='' WHERE `entry` IN (16336)
   AND `script_name` IN ('spell_haunting_phantoms');
+
+-- Creatures whose events are in this package or the world but had no AI name, so the events never ran without their C++ module.
+UPDATE `creature_template` SET `ai_name` = 'EventAI' WHERE `ai_name` = '' AND `entry` IN (50088,59967,59968,59970,59971,59981,59999,60425,60742,60743,60745,60746,61192,61193,61194,61206,61207,61209,61211,61212,61222,61946,62671,62673,65117,65118,65119,65130,2000000,2000002,2000004,2000017,2000092);
+-- Plague Clouds: Tortoise's NullAI (the world held the text 0).
+UPDATE `creature_template` SET `ai_name` = 'NullAI' WHERE `ai_name` = '0' AND `entry` IN (533002, 533003);

@@ -22,8 +22,6 @@ CREATE TABLE `mcm_drop_legacy_script` (
 
 LOCK TABLES `mcm_drop_legacy_script` WRITE;
 /*!40000 ALTER TABLE `mcm_drop_legacy_script` DISABLE KEYS */;
-INSERT INTO `mcm_drop_legacy_script` VALUES
-('mob_guardian_icecrownAI','upstream Blood Tap every 15 s; TW 18 s, rows 5330381/5330384');
 /*!40000 ALTER TABLE `mcm_drop_legacy_script` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

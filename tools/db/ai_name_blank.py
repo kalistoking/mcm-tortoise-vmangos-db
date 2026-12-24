@@ -3,7 +3,7 @@
 """creature_template.ai_name: entries that run EventAI here but have an empty ai_name in the reference world.
 
 The reference gives these creatures no AI name and no script, so the events written for them never run there. Here the
-entries listed in BLANK carry ai_name 'EventAI' (added by later updates), which makes those events run. This blanks them again.
+entries listed in NO_EVENTS may carry ai_name 'EventAI' with no events at all. This blanks them.
 
   ai_name_blank.py check   --db WORLD [--src SRC]   exit 1 while a listed entry still has ai_name 'EventAI' (with --src: only where SRC has it empty)
   ai_name_blank.py apply   --db WORLD               runs the SQL that `generic` prints; reruns change nothing
@@ -11,7 +11,7 @@ entries listed in BLANK carry ai_name 'EventAI' (added by later updates), which 
   ai_name_blank.py generic                          prints the migration SQL
   ai_name_blank.py undo-sql                         prints the undo SQL
 
-Entries in NO_EVENTS are blanked only while the world has no creature_ai_events row for them (a world that gave them events keeps the name).
+Entries are blanked only while the world has no creature_ai_events row for them (a world that gave them events keeps the name).
 The old values stay in creature_template_ai_name_ref (entry, patch, ai_name), first run only.
 """
 import argparse
@@ -19,11 +19,10 @@ import subprocess
 import sys
 
 BACKUP = "creature_template_ai_name_ref"
-# entries whose events exist (inert in the reference) and are switched off here
-BLANK = (1892, 1893, 1896, 3284, 3285, 3385, 5661, 6047, 11064, 11746, 16390)
-# entries without events of their own: the name is blanked only while that stays true
+# Entries the reference runs without an AI name while the converted world has no events for them: blanked only while
+# that stays true. A creature the reference runs with EventAI keeps it.
 NO_EVENTS = (17055, 14599)
-ALL = BLANK + NO_EVENTS
+ALL = NO_EVENTS
 
 
 def _in(entries):
@@ -32,8 +31,8 @@ def _in(entries):
 
 def where_alias(alias):
     a = alias + "." if alias else ""
-    return ("%(a)s`ai_name` = 'EventAI' AND (%(a)s`entry` IN (%(b)s) OR (%(a)s`entry` IN (%(n)s) AND NOT EXISTS "
-            "(SELECT 1 FROM `creature_ai_events` e WHERE e.`creature_id` = %(a)s`entry`)))") % {"a": a, "b": _in(BLANK), "n": _in(NO_EVENTS)}
+    return ("%(a)s`ai_name` = 'EventAI' AND %(a)s`entry` IN (%(n)s) AND NOT EXISTS "
+            "(SELECT 1 FROM `creature_ai_events` e WHERE e.`creature_id` = %(a)s`entry`)") % {"a": a, "n": _in(NO_EVENTS)}
 
 
 def generic_sql():
@@ -55,14 +54,14 @@ def undo_sql():
 
 
 def run_sql(a, sql):
-    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, a.db], input=sql,
+    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, a.db], input=sql,
                        capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise SystemExit("sql failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
 
 
 def query(a, db, sql):
-    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, "-N", "-B", db, "-e", sql],
+    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, "-N", "-B", db, "-e", sql],
                        capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise SystemExit("query failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])

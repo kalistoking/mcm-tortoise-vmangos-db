@@ -99,7 +99,7 @@ def owners(paths):
 
 
 def mysql(a, db, sql):
-    r = subprocess.run([MYSQL, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, "-N", "-B", db],
+    r = subprocess.run([MYSQL, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, "-N", "-B", db],
                        input=sql.encode("utf-8"), capture_output=True)
     if r.returncode != 0:
         raise SystemExit("SQL error: %s" % r.stderr.decode("utf-8", "replace").strip())

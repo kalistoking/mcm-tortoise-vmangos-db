@@ -13,7 +13,8 @@ vmangos/core. The code in this repository (tools, tests, SQL setup scripts) is l
   (https://github.com/tortoise-wow/tortoise-wow, AGPL-3.0); the files were modified: converted to the vmangos tables, renumbered,
   corrected, and source comments removed (2026-12). That content stays under AGPL-3.0: sql/base/world/LICENSE and
   sql/base/world/AUTHORS.md. The upstream lineage (MaNGOS, MaNGOS Zero, vMaNGOS, Elysium, Nostalrius and others) is listed there.
-- sql/base/vmangos_characters.sql, vmangos_logon.sql and vmangos_logs.sql are the same vmangos snapshot, unchanged (GPL-2.0).
+- sql/base/vmangos_characters.sql, vmangos_logon.sql and vmangos_logs.sql are the same vmangos snapshot (GPL-2.0), unchanged except for the added tables
+  character_egg_loot (characters) and shop_coins (logon).
 - sql/rows_package/: rows derived from Tortoise WoW world data (script rows, conditions, hook-table
   rows, references, raid creature rows), converted and renumbered for vmangos and the core. Tortoise WoW content is publicly known game
   data; the rows here are derived from it and published as derived data. The rights of the Tortoise WoW project in the original content

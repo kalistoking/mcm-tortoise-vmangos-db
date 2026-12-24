@@ -114,11 +114,5 @@ class ScriptNameRules(unittest.TestCase):
         for keep in ("AV_commander", "AV_dismount", "boss_cindarion", "event_rysons_beacon", "npc_loothelper"):
             self.assertNotIn(keep, cleared)
 
-    def test_pool_foreign_member_rule_runs_before_the_empty_pool_rule(self):
-        names = [r[0] for r in m.RULES]
-        self.assertIn("pool_creature_foreign_map", names)
-        self.assertGreater(names.index("pool_creature_foreign_map"), names.index("pool_creature_orphan"))
-
-
 if __name__ == "__main__":
     unittest.main()

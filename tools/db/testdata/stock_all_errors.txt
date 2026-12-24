@@ -45,6 +45,8 @@ ERROR: Script registering but script_name boss_halgan_redbrand is not assigned i
 ERROR: Script registering but script_name boss_searistrasz is not assigned in database. Script will not be used.
 ERROR: Script registering but script_name boss_zuluhed_the_whacked is not assigned in database. Script will not be used.
 ERROR: Script registering but script_name instance_dragonmaw_retreat is not assigned in database. Script will not be used.
+ERROR: Script registering but script_name item_easter_egg is not assigned in database. Script will not be used.
+ERROR: Script registering but script_name npc_egg_hunter is not assigned in database. Script will not be used.
 ERROR: Script registering but script_name sanctum_wyrm is not assigned in database. Script will not be used.
 ERROR: Script registering but script_name erennius is not assigned in database. Script will not be used.
 ERROR: Script registering but script_name instance_emerald_sanctum is not assigned in database. Script will not be used.

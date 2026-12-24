@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # mcm-tortoise-vmangos-db: create the databases, load sql/base (complete world, other databases: vmangos base), then apply missing
-# database_updates/{world,character,auth} migrations in order.
+# database_updates/{world,character,auth,logs} migrations in order.
 #
 # Usage:
 #   setup_databases.sh [--host H] [--port P] [--user U] [--password PW]
@@ -255,11 +255,13 @@ fi
 list_updates world
 list_updates character
 list_updates auth
+list_updates logs
 
 start_lock_session
 take_lock "$WORLD_DB"
 take_lock "$CHAR_DB"
 take_lock "$LOGON_DB"
+take_lock "$LOGS_DB"
 
 shopt -s nullglob
 if base_loaded; then
@@ -300,9 +302,11 @@ fi
 find_pending world "$WORLD_DB"
 find_pending character "$CHAR_DB"
 find_pending auth "$LOGON_DB"
+find_pending logs "$LOGS_DB"
 apply_updates world "$WORLD_DB"
 apply_updates character "$CHAR_DB"
 apply_updates auth "$LOGON_DB"
+apply_updates logs "$LOGS_DB"
 
 # Ending the session releases the locks.
 locker_pid=$LOCKER_PID

@@ -12,7 +12,7 @@ import sys
 
 
 def query(args: argparse.Namespace, sql: str) -> list[list[str]]:
-    result = subprocess.run([args.mysql, f"-h{args.host}", f"-P{args.port}", f"-u{args.user}", "-N", "-B", "-e", sql],
+    result = subprocess.run([args.mysql, f"-h{args.host}", f"-P{args.port}", f"-u{args.user}", "--default-character-set=utf8mb4", "-N", "-B", "-e", sql],
                             capture_output=True, text=True, encoding="utf-8")
     if result.returncode:
         sys.exit(result.stderr)

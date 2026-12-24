@@ -38,7 +38,7 @@ TEMPLATE_MAP = {1: 30, 2: 489, 3: 529, 4: 26}
 
 
 def q(a, sql):
-    r = subprocess.run([MYSQL, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, "-N", "-B", a.db],
+    r = subprocess.run([MYSQL, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, "-N", "-B", a.db],
                        input=sql.encode("utf-8"), capture_output=True)
     if r.returncode != 0:
         raise SystemExit("SQL error: %s\n%s" % (r.stderr.decode("utf-8", "replace").strip(), sql))

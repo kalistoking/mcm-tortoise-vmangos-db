@@ -14594,7 +14594,7 @@ INSERT INTO `generic_scripts` VALUES
 (6513043,0,1,35,0,0,0,0,65130,25,10,16,0,0,0,0,0,0,0,0,0,'Thomas Miller - faces Neto'),
 (6513043,0,2,15,26638,2,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,'Thomas Miller - Twin Teleport Visual'),
 (6513043,2,0,0,0,0,0,0,0,0,0,16,6513116,0,0,0,0,0,0,0,0,'Thomas Miller - "..freshly baked... What? What just happened?"'),
-(6513043,13,0,0,0,0,0,0,0,0,0,16,6513122,0,0,0,0,0,0,0,0,'Thomas Miller - "OH MY GOD ├ö├ç├Â IS THAT A DRAGON?? CALL THE GUARDS! HELP!!"'),
+(6513043,13,0,0,0,0,0,0,0,0,0,16,6513122,0,0,0,0,0,0,0,0,'Thomas Miller - "OH MY GOD — IS THAT A DRAGON?? CALL THE GUARDS! HELP!!"'),
 (6513043,13,1,1,5,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0,0,'Thomas Miller - exclaims'),
 (6513043,13,2,20,5,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0,0,'Thomas Miller - runs about confused'),
 (6513043,16,0,20,0,0,0,1,0,0,0,16,0,0,0,0,0,0,0,0,0,'Thomas Miller - stands again (Neto: "Quickly little human!")'),

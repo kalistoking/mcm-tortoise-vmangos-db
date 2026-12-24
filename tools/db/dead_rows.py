@@ -61,6 +61,7 @@ RULES = [
      "NOT EXISTS (SELECT 1 FROM `creature_template` c WHERE c.`gossip_menu_id` = t.`entry`) AND "
      "NOT EXISTS (SELECT 1 FROM `gameobject_template` g WHERE (g.`type` = 2 AND g.`data3` = t.`entry`) OR (g.`type` = 10 AND g.`data19` = t.`entry`)) AND "
      "NOT EXISTS (SELECT 1 FROM `gossip_menu_option` o WHERE o.`action_menu_id` = t.`entry`)", 1, None),
+    # menu 0 is the default menu: it has options and no gossip_menu row
     ("gossip_option_no_menu", "gossip_menu_option", "delete",
      "t.`menu_id` <> 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`menu_id`)", 2, None),
     ("go_questgiver_no_menu", "gameobject_template", "zero",
@@ -99,17 +100,6 @@ RULES = [
      "t.`condition_id` > 0 AND NOT EXISTS (SELECT 1 FROM `conditions` c WHERE c.`condition_entry` = t.`condition_id`)", 2, "t.`condition_id` = 0"),
     ("fishing_loot_condition_missing", "fishing_loot_template", "zero",
      "t.`condition_id` > 0 AND NOT EXISTS (SELECT 1 FROM `conditions` c WHERE c.`condition_entry` = t.`condition_id`)", 2, "t.`condition_id` = 0"),
-    # a pool whose gameobject members are on map 0 and that also holds a creature of an instanceable map: the core
-    # skips the whole pool (and the parent pools) at load. The creature is the foreign member of the Tortoise source.
-    ("pool_creature_foreign_map", "pool_creature", "delete",
-     "EXISTS (SELECT 1 FROM `creature` c WHERE c.`guid` = t.`guid` AND EXISTS (SELECT 1 FROM `pool_gameobject` pg "
-     "JOIN `gameobject` g ON g.`guid` = pg.`guid` WHERE pg.`pool_entry` = t.`pool_entry` AND g.`map` <> c.`map`))", 12, None),
-    # a spellcaster object with no spell, no spawn and no reference anywhere
-    ("go_spellcaster_no_spell_unused", "gameobject_template", "delete",
-     "t.`type` = 22 AND t.`data0` = 0 AND NOT EXISTS (SELECT 1 FROM `gameobject` g WHERE g.`id` = t.`entry`) AND "
-     "NOT EXISTS (SELECT 1 FROM `locales_gameobject` l WHERE l.`entry` = t.`entry`) AND "
-     "NOT EXISTS (SELECT 1 FROM `gameobject_questrelation` q WHERE q.`id` = t.`entry`) AND "
-     "NOT EXISTS (SELECT 1 FROM `gameobject_involvedrelation` q WHERE q.`id` = t.`entry`)", 1, None),
     # The core moves a transport by the path time it calculates from the client's path data (ShipTransport::SetPeriod(pathTime)); the
     # `period` column is only compared with that value at boot (TransportMgr "Calculated period ... doesn't match db value"). Tortoise's own
     # core never reads the column (its transports table is guid, entry), so the Tortoise values are leftovers: the five within 1 to 554 ms
@@ -130,14 +120,14 @@ RULES = [
 
 
 def run_sql(a, sql):
-    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, a.db], input=sql,
+    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, a.db], input=sql,
                        capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise SystemExit("sql failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
 
 
 def query(a, sql):
-    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "-p" + a.password, "-N", "-B", a.db, "-e", sql],
+    r = subprocess.run([a.mysql, "-h" + a.host, "-P" + str(a.port), "-u" + a.user, "--default-character-set=utf8mb4", "-p" + a.password, "-N", "-B", a.db, "-e", sql],
                        capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise SystemExit("query failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
@@ -152,11 +142,16 @@ def count_sql(table, pred):
     return "SELECT COUNT(*) FROM `%s` t WHERE %s" % (table, pred)
 
 
-def rule_sql(rule):
+def rule_sql(rule, columns=None):
+    """The SQL of one rule. `columns` names the table's columns: a ledger made before a column was added still takes the row."""
     name, table, kind, pred, _lines, zero = rule
     ledger = LEDGER % table
+    into, what = "", "t.*"
+    if columns:
+        into = " (%s)" % ", ".join("`%s`" % c for c in ["mcm_rule"] + columns)
+        what = ", ".join("t.`%s`" % c for c in columns)
     out = ["CREATE TABLE IF NOT EXISTS `%s` AS SELECT CAST('' AS CHAR(48)) AS `mcm_rule`, t.* FROM `%s` t WHERE 0;" % (ledger, table),
-           "INSERT INTO `%s` SELECT '%s', t.* FROM `%s` t WHERE %s;" % (ledger, name, table, pred)]
+           "INSERT INTO `%s`%s SELECT '%s', %s FROM `%s` t WHERE %s;" % (ledger, into, name, what, table, pred)]
     if kind == "delete":
         out.append("DELETE t FROM `%s` t WHERE %s;" % (table, pred))
     else:
@@ -169,6 +164,23 @@ EMPTY_POOL_PRED = ("NOT EXISTS (SELECT 1 FROM `pool_creature` x WHERE x.`pool_en
                    "NOT EXISTS (SELECT 1 FROM `pool_gameobject` x WHERE x.`pool_entry` = t.`entry`) AND "
                    "NOT EXISTS (SELECT 1 FROM `pool_pool` x WHERE x.`mother_pool` = t.`entry`) AND "
                    "t.`entry` IN (SELECT `pool_entry` FROM `mcm_dead_pool_creature` UNION SELECT `pool_entry` FROM `mcm_dead_pool_gameobject`)")
+
+
+def apply_rule(a, rule):
+    """Run one rule. The columns the table gained since its ledger was made are added to the ledger first."""
+    table, pred = rule[1], rule[3]
+    if not int(query(a, count_sql(table, pred))[0][0]):
+        return
+    cols = query(a, "SELECT column_name, column_type FROM information_schema.columns WHERE table_schema = DATABASE() "
+                    "AND table_name = '%s' ORDER BY ordinal_position" % table)
+    ledger = LEDGER % table
+    if table_exists(a, ledger):
+        have = {r[0] for r in query(a, "SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() "
+                                       "AND table_name = '%s'" % ledger)}
+        for name, kind in cols:
+            if name not in have:
+                run_sql(a, "ALTER TABLE `%s` ADD COLUMN `%s` %s NULL;" % (ledger, name, kind))
+    run_sql(a, rule_sql(rule, [r[0] for r in cols]))
 
 
 def all_rules(a):
@@ -213,9 +225,9 @@ def main(argv=None):
     # apply: the static rules first, then the pools those rules emptied
     for rule in RULES:
         if table_exists(a, rule[1]):
-            run_sql(a, rule_sql(rule))
+            apply_rule(a, rule)
     for rule in all_rules(a)[len(RULES):]:
-        run_sql(a, rule_sql(rule))
+        apply_rule(a, rule)
     print("dead rows applied to %s" % a.db)
     return 0
 

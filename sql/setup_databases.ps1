@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # mcm-tortoise-vmangos-db: create the databases, load sql/base (complete world, other databases: vmangos base), then apply missing
-# database_updates/{world,character,auth} migrations in order.
+# database_updates/{world,character,auth,logs} migrations in order.
 # Databases: <prefix> (world), <prefix>_characters, <prefix>_logon, <prefix>_logs.
 # Re-run skips base load when <prefix>.migrations is non-empty and applies only
 # migrations whose timestamp is not yet in the target DB's migrations table.
@@ -217,7 +217,8 @@ if (-not (Test-Path -LiteralPath $updatesDir)) { throw "Error: missing database_
 $targets = @(
     @{ Db = $worldDb; Files = @(Get-UpdateFiles 'world') },
     @{ Db = $charDb; Files = @(Get-UpdateFiles 'character') },
-    @{ Db = $logonDb; Files = @(Get-UpdateFiles 'auth') }
+    @{ Db = $logonDb; Files = @(Get-UpdateFiles 'auth') },
+    @{ Db = $logsDb; Files = @(Get-UpdateFiles 'logs') }
 )
 
 $lockSession = Start-LockSession

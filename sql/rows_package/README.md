@@ -23,6 +23,16 @@ The installers of the core apply them to the converted world (`sql/base`): selec
 (its C++ modules run the content of 64), selection `all` applies neither. They are not part of the stock route (`apply.py`): they need the
 converted world. Both are idempotent; 64 applies after 63.
 
+## 65: what the C++ world does not carry (converted world only)
+
+`65_rows_out_of_base.sql` holds the EventAI rows, scripts, creature settings (`ai_name`, detection and leash ranges, auras), Majordomo's
+gossip menus and the dropped upstream class that stand in for the C++ raid scripts. `sql/base` does not carry them, so a world with the
+raid modules equals Turtle. The installers apply it for selections `rows` and `both`, before 53 and 54.
+
+## 66: absolute statistics of the rows
+
+Applied on selections `rows` and `both` (after 63, or 64). `all` and `cpp` build `mod-stormwind-vaults`, which sets the same mana itself; on `both` the file repeats what the module does. The rows' 50000 mana of Tham'Grarr and Aszosh Grimflame goes into `creature_template_stats`, which replaces the template's mana.
+
 ## Source
 
 Turtle (Tortoise WoW) content: the rows of this package are derived from the Tortoise WoW world data. Origin: Tortoise WoW (the game server's world database), copied and renumbered for this core; the instance rows (49-54, 57-59) are written for this core to replace the C++ of the raid modules. The rows are derived, publicly known Tortoise WoW content; see `NOTICE` in the root of this repository.
