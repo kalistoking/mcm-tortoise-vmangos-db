@@ -1581,31 +1581,6 @@ LOCK TABLES `petition_sign` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `playerbot`
---
-
-DROP TABLE IF EXISTS `playerbot`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `playerbot` (
-  `char_guid` bigint(20) unsigned NOT NULL,
-  `chance` int(10) unsigned NOT NULL DEFAULT '10',
-  `comment` varchar(255) DEFAULT NULL,
-  `ai` varchar(50) DEFAULT NULL,
-  PRIMARY KEY (`char_guid`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `playerbot`
---
-
-LOCK TABLES `playerbot` WRITE;
-/*!40000 ALTER TABLE `playerbot` DISABLE KEYS */;
-/*!40000 ALTER TABLE `playerbot` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `saved_variables`
 --
 

@@ -108,6 +108,21 @@ function ConvertTo-SqlText([string]$text) {
     return "_utf8mb4 X'" + [System.BitConverter]::ToString($bytes).Replace('-', '') + "'"
 }
 
+# Text of an update file. Another run over the same checkout may be feeding the file to its client, whose redirected input
+# holds it open for writing too: a reader that does not share that (ReadAllText, Get-FileHash) is refused.
+function Read-SharedText([string]$path) {
+    $stream = New-Object System.IO.FileStream($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    try { return (New-Object System.IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
+}
+
+function Get-SharedHash([string]$path) {
+    $stream = New-Object System.IO.FileStream($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    try {
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        return [System.BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally { $stream.Dispose() }
+}
+
 # Lists and reads every update file of one folder; nothing is applied yet.
 function Get-UpdateFiles([string]$sub) {
     $dir = Join-Path $updatesDir $sub
@@ -118,7 +133,7 @@ function Get-UpdateFiles([string]$sub) {
         $id = $_.Name.Substring(0, 14)
         if ($seen.ContainsKey($id)) { throw "Error: two files in $dir have the id ${id}: $($seen[$id]) and $($_.Name). Nothing was applied." }
         $seen[$id] = $_.Name
-        $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+        $hash = Get-SharedHash $_.FullName
         New-Object PSObject -Property @{ Id = $id; Name = $_.Name; Path = $_.FullName; Sub = $sub; Hash = $hash }
     }
 }
@@ -179,7 +194,7 @@ function Get-PendingUpdates([string]$db, $files) {
     foreach ($file in $files) {
         if (-not $applied.ContainsKey($file.Id)) {
             # A check by line, not a parser: statements which would leave the target database.
-            if ([System.IO.File]::ReadAllText($file.Path) -match '(?im)^\s*(/\*M?!\d*\s*)?(use\s+`?\w+`?\s*(;|\*/|$)|create\s+(or\s+replace\s+)?(database|schema)\b)') {
+            if ((Read-SharedText $file.Path) -match '(?im)^\s*(/\*M?!\d*\s*)?(use\s+`?\w+`?\s*(;|\*/|$)|create\s+(or\s+replace\s+)?(database|schema)\b)') {
                 throw "Error: $($file.Path): USE and CREATE DATABASE are not allowed in an update file."
             }
             $file

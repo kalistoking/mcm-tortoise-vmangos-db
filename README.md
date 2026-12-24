@@ -14,8 +14,9 @@ This repository is consumed by the installer of the core (`tools/testlab_pipelin
   the other three databases (vmangos base).
 - `sql/database_updates/`, `sql/wip_updates/` - later fixes: ordinary dated SQL updates applied on top of the base.
 - `sql/rows_package/` - the creature and instance scripts as database rows (conditions, generic scripts, hook-table rows, references, raid
-  creature rows). Files 10 to 62 are already contained in `sql/base/world`. The installer adds, after the database updates: for every
-  selection but `all` the files 65, 53 and 54; for `rows` and `both` also 63 and 66; for `rows` also 64.
+  creature rows). Files 10 to 62 are already contained in `sql/base/world`. After the database updates the installer adds, for
+  selection `rows`, the files 65, 53, 54, 63, 66 and 64; for `both` the rows no module carries (`tools/db/standin_rows.py`).
+  The script bindings and stand-in rows of a content module are not here: they are in the module's own `data/sql` in the core.
 - `sql/create_databases.sql`, `sql/setup_databases.*` - create the four databases, load `sql/base` and apply the updates;
   `sql/check_update.py` - checks the updates.
 - `tools/db/`, `tests/` - the gates and checkers that the installer runs on the finished data (boot gate, area-trigger and AI-name

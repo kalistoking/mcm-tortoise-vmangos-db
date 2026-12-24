@@ -12,26 +12,14 @@ No Turtle database is needed to apply them. The module's own mechanism files (00
 - **Content version:** `91_content_version.sql` creates `mcm_content_version(package, version, numbering_version)` with the row ('rows', 1, 1). The module expects version 1 and logs a warning when the table is missing and an error when the version differs. Raise it together with the module constant.
 - **Regenerate** after every change of the import (maintainers, needs the Turtle DB): run the generators of the core's `modules/mod-tortoise-db-scripts/tools` with `--out` (or `MCM_ROWS_PACKAGE_DIR`) set to this directory, then rewrite `MD5SUMS.txt` and commit. Files 40-62 other than the generated ones (47 rows, 48, 49-54, 57-59) are written by hand or by tools of this repository (`tools/db/package_fixups.py`).
 
-## 63 and 64: the rows of Tortoise's row packages (converted world only)
+## 63 to 66: only what no module carries (converted world only)
 
-`63_tortoise_d6_rows.sql` carries what Tortoise's dungeon and raid row packages add or change and the converted world did not yet hold:
-creature AI rows and their scripts, the conditions they name, spawns, gameobject scripts and state, gossip and the creature settings the rows need.
-`64_tortoise_d6_rows_cpp_covered.sql` holds the part that belongs to the dungeons, events and zones with a C++ module in
-`modules/COMPILES.txt` of the core (Stratholme, both Karazhan Halls, Stormwind Vaults, Zul'Gurub, Silithus, Ironforge, Mirage Raceway, War Effort, The Cleaner).
-
-The installers of the core apply them to the converted world (`sql/base`): selection `rows` applies 63 and 64, selection `both` applies 63 only
-(its C++ modules run the content of 64), selection `all` applies neither. They are not part of the stock route (`apply.py`): they need the
-converted world. Both are idempotent; 64 applies after 63.
-
-## 65: what the C++ world does not carry (converted world only)
-
-`65_rows_out_of_base.sql` holds the EventAI rows, scripts, creature settings (`ai_name`, detection and leash ranges, auras), Majordomo's
-gossip menus and the dropped upstream class that stand in for the C++ raid scripts. `sql/base` does not carry them, so a world with the
-raid modules equals Turtle. The installers apply it for selections `rows` and `both`, before 53 and 54.
-
-## 66: absolute statistics of the rows
-
-Applied on selections `rows` and `both` (after 63, or 64). `all` and `cpp` build `mod-stormwind-vaults`, which sets the same mana itself; on `both` the file repeats what the module does. The rows' 50000 mana of Tham'Grarr and Aszosh Grimflame goes into `creature_template_stats`, which replaces the template's mana.
+The rows that stand in for a content module's C++ (creature AI rows and their scripts, conditions, spawns, gameobject scripts and
+state, gossip, creature settings) are in that module: `modules/<module>/data/sql/world/*.rows.sql` of the core. The installers
+apply such a file only where the module's C++ is off. `63` to `66` here keep what belongs to no module; they are not part of the
+stock route (`apply.py`). Selection `rows` applies 65, 53, 54, 63, 66 and 64; `both` applies from 65, 63, 64 and 66 what
+`tools/db/standin_rows.py --no-module` gives. A row in these files must belong to no content module: the core's
+`tools/testlab_pipeline/module_sql_gate.py --db-repo <this repository>` lists what breaks that.
 
 ## Source
 

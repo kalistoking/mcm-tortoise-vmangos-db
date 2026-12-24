@@ -39,6 +39,21 @@ def test_evaluate_all_build_rows_must_be_bound():
     assert fails
 
 
+def test_evaluate_cpp_off_modules_pass_by_rows_only(tmp_path):
+    mod = tmp_path / "modules" / "mod-x"
+    mod.mkdir(parents=True)
+    (mod / "rows_cpp_names.txt").write_text("# kept in C++\nat_kept\n")
+    src = (mod / "a.cpp").as_posix()
+    reg = {"at_rows": [src], "at_none": [src], "at_kept": [src], "at_other": [str(tmp_path.as_posix()) + "/modules/mod-y/b.cpp"]}
+    scripted = {1: "at_rows", 2: "at_none", 3: "at_kept", 4: "at_other"}
+    templates = {e: {""} for e in scripted}
+    rows, _, fails = g.evaluate(reg, scripted, templates, {"mod-x"}, {1, 3, 4})
+    status = {r[0]: r[2] for r in rows}
+    assert status == {1: "PASS by rows (C++ off)", 2: "FAIL no rows", 3: "FAIL unbound", 4: "FAIL unbound"}
+    assert len(fails) == 3
+    assert len(g.evaluate(reg, scripted, templates)[2]) == 4
+
+
 def test_compare_script_names_exemptions():
     ours = {50529: "npc_car_controller"}
     theirs = {15316: "mob_twins_bug", 15517: "boss_ouro", 95010: "tortoise_mercenary_hire",
