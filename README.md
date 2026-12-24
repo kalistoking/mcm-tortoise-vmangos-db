@@ -47,6 +47,9 @@ The folders are `world`, `character`, `auth` and `logs`.
 the same rules as `setup_databases`:
 
 - **Back up the databases before applying updates.** Nothing is backed up for you.
+- The SQL of the core's modules is not an update and is not applied here or by `mangosd`. Upgrade an install made by the
+  core's testlab installer with its `-UpdateDb` switch (`tools/testlab_pipeline/README.md`, "Upgrading an install"):
+  without it, rows that moved from this repository into modules are removed and not brought back.
 - `migrations` says what is applied; `mcm_update_log` (id, file name, sha256,
   started_at, finished_at, error) is written before a file starts and completed
   when it has finished.
