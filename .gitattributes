@@ -2,3 +2,4 @@
 sql/rows_package/* -text
 sql/base/world/* -text
 sql/base/*.sql -text
+*.sh text eol=lf
