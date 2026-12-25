@@ -83,6 +83,15 @@ def classify_lines(lines, rules):
     return explained, unexplained
 
 
+# A loader that found nothing: ">> Loaded 0 ...", "Loaded 0 ..." or ">> ... is empty". A table which has rows and loads none
+# (a filter that no row passes) prints exactly this and no ERROR, so it needs its own gate.
+ZERO_LOAD_RE = re.compile(r"\bLoaded 0\b|>>.*\bis empty\b")
+
+
+def zero_load_lines(lines):
+    return [ln for ln in lines if ZERO_LOAD_RE.search(ln)]
+
+
 STOCK_ALLOW_LIST = Path(__file__).with_name("stock_boot_allowlist.tsv")
 STOCK_WARNING_ALLOW_LIST = Path(__file__).with_name("stock_warning_allowlist.tsv")
 
@@ -114,6 +123,10 @@ def main() -> int:
                     help="allowed unexplained warning-level DBErrors.log lines (-1 = report only)")
     ap.add_argument("--warning-allow-list", default=str(Path(__file__).with_name("warning_allowlist.tsv")),
                     help="TSV: regex, class, reason; a non-ERROR DBErrors.log line matching a regex is explained")
+    ap.add_argument("--max-zero-loads", type=int, default=None,
+                    help="allowed unexplained load lines that loaded nothing (-1 = report only; default 0, with --stock -1)")
+    ap.add_argument("--zero-allow-list", default=str(Path(__file__).with_name("zero_load_allowlist.tsv")),
+                    help="TSV: regex, class, reason; a zero load matching a regex is legitimately empty")
     ap.add_argument("--stock", action="store_true",
                     help="the world is the stock route (vmangos base + rows package): also explain the lines of stock_boot_allowlist.tsv / stock_warning_allowlist.tsv")
     ap.add_argument("--stall", type=int, default=60,
@@ -121,10 +134,16 @@ def main() -> int:
     ap.add_argument("--out", default="", help="markdown report path")
     ap.add_argument("--json-out", default="", help="JSON report path")
     args = ap.parse_args()
+    if args.max_zero_loads is None:
+        # the accept list is written from Tortoise's data; a stock world is another data set
+        args.max_zero_loads = -1 if args.stock else 0
 
     work = Path(args.work_dir)
     logs = work / "logs"
     logs.mkdir(parents=True, exist_ok=True)
+    # the core appends; lines of an earlier run in the same work dir would read as this boot
+    for old_log in logs.glob("*.log"):
+        old_log.unlink()
     template = Path(args.conf_template)
     if not template.is_file():
         print(f"ERROR: config template not found: {template}", file=sys.stderr)
@@ -252,6 +271,9 @@ def main() -> int:
     warn_unexplained_classes = Counter(re.sub(r"\d+(?:\.\d+)?", "N", re.sub(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d ", "", ln))
                                        for ln in warn_unexplained)
 
+    zero_lines = zero_load_lines(log_lines)
+    zero_explained, zero_unexplained = classify_lines(zero_lines, load_allow_list(args.zero_allow_list))
+
     report = {
         "db": args.db,
         "mangosd": str(mangosd),
@@ -276,6 +298,10 @@ def main() -> int:
         "unexplained_warning_count": len(warn_unexplained),
         "unexplained_warning_classes": len(warn_unexplained_classes),
         "top_unexplained_warning_classes": warn_unexplained_classes.most_common(20),
+        "zero_load_count": len(zero_lines),
+        "explained_zero_loads_by_class": zero_explained,
+        "unexplained_zero_load_count": len(zero_unexplained),
+        "unexplained_zero_loads": zero_unexplained,
         "loaded_dynamic_modules": loaded_dyn,
         "loaded_line_count": len(loaded_summary),
         "arrow_loaded_line_count": len(arrow_loaded),
@@ -300,8 +326,12 @@ def main() -> int:
         + f", **unexplained {len(unexplained)}** ({len(unexplained_unique)} unique)",
         f"- warning lines (DBErrors.log, not ERROR): {len(warn_lines)}, explained by the warning allow-list "
         f"{len(warn_lines) - len(warn_unexplained)}, **unexplained {len(warn_unexplained)}** in {len(warn_unexplained_classes)} classes",
+        f"- loads of nothing: {len(zero_lines)}, explained by the zero-load allow-list {len(zero_lines) - len(zero_unexplained)}, "
+        f"**unexplained {len(zero_unexplained)}**",
         "",
     ]
+    if zero_unexplained:
+        md += ["## Unexplained loads of nothing", "", "```text", *zero_unexplained, "```", ""]
     if warn_unexplained_classes:
         md += ["## Unexplained warning classes (top 10)", "", "```text"]
         md += [f"{n:5d}  {c[:150]}" for c, n in warn_unexplained_classes.most_common(10)]
@@ -325,6 +355,8 @@ def main() -> int:
     if args.max_errors >= 0 and len(unexplained) > args.max_errors:
         return 1
     if args.max_warnings >= 0 and len(warn_unexplained) > args.max_warnings:
+        return 1
+    if args.max_zero_loads >= 0 and len(zero_unexplained) > args.max_zero_loads:
         return 1
     return 0
 

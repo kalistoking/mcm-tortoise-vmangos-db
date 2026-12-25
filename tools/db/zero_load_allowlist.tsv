@@ -1,0 +1,13 @@
+# regex<TAB>class<TAB>reason. A load line reading nothing is a gate failure unless a rule here explains it.
+# Add a rule only when the source (Tortoise) has no data for the table either, or the rows are written by the running server.
+Table (instance_wipes|instance_creature_kills|`instance_custom_counters`) is empty	runtime_state	characters database counters the server writes while playing; empty on a new install
+Loaded 0 (account|ip) bans	runtime_state	login database; no bans on a new install
+Loaded 0 (creature|gameobject) respawn time	runtime_state	characters database; written when something dies or is looted
+Loaded 0 (cached player data|corpses|auction items|auctions|guild definitions|petitions|group definitions|GM tickets|guild houses|characters phases)\b	runtime_state	characters database; rows appear only with players
+Only expired mails \(need to be return or delete\) or DB table `mail` is empty	runtime_state	characters database; no mail on a new install
+Loaded 0 item pages	runtime_state	reads characters.item_text (texts players write), not the world's page_text
+Loaded `reputation_reward_rate`, table is empty	tortoise_empty	Tortoise's reputation_reward_rate has no rows
+Loaded 0 start/end game event mails	tortoise_empty	Tortoise's game_event_mail has no rows
+Loaded 0 maps with disabled loot	tortoise_empty	Tortoise's map_loot_disabled has no rows
+Loaded 0 (string templates|additional Custom Texts data)\b.*`custom_texts`	tortoise_empty	Tortoise has no custom_texts table; the core's optional hook for script texts
+Loaded 0 (alliance|horde) only vendor items	tortoise_empty	bots: npc_vendor has no row for the six rank vendors the list is built from, in Tortoise either (they sell from templates)
