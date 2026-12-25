@@ -11,3 +11,4 @@ Loaded 0 start/end game event mails	tortoise_empty	Tortoise's game_event_mail ha
 Loaded 0 maps with disabled loot	tortoise_empty	Tortoise's map_loot_disabled has no rows
 Loaded 0 (string templates|additional Custom Texts data)\b.*`custom_texts`	tortoise_empty	Tortoise has no custom_texts table; the core's optional hook for script texts
 Loaded 0 (alliance|horde) only vendor items	tortoise_empty	bots: npc_vendor has no row for the six rank vendors the list is built from, in Tortoise either (they sell from templates)
+Loaded 0 Escort Creature Data	rows_replaced	the only row (creature 9023) is deleted by the rows package of mod-blackrock-depths, which carries the escort as rows; a rows world is rightly empty
