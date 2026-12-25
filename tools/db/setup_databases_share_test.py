@@ -18,7 +18,7 @@ class SharedUpdateFile(unittest.TestCase):
         with open(SCRIPT, encoding="utf-8-sig") as handle:
             text = handle.read()
         functions = "".join(re.search(r"^function %s\(.*?^}\n" % name, text, re.S | re.M).group(0)
-                            for name in ("Read-SharedText", "Get-SharedHash"))
+                            for name in ("Read-SharedText", "Get-UpdateHashes"))
         with tempfile.TemporaryDirectory() as tmp:
             update = os.path.join(tmp, "update.sql")
             with open(update, "wb") as handle:
@@ -29,7 +29,7 @@ class SharedUpdateFile(unittest.TestCase):
                              "$f = Join-Path $PSScriptRoot 'update.sql'\n"
                              "$other = Start-Process cmd -ArgumentList '/c', 'ping -n 6 127.0.0.1 >NUL' "
                              "-RedirectStandardInput $f -NoNewWindow -PassThru\n"
-                             "try { Write-Output (Get-SharedHash $f); Write-Output (Read-SharedText $f).Trim() } "
+                             "try { Write-Output @(Get-UpdateHashes $f)[0]; Write-Output (Read-SharedText $f).Trim() } "
                              "finally { $other.WaitForExit() }\n")
             done = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script],
                                   capture_output=True, text=True, timeout=60)

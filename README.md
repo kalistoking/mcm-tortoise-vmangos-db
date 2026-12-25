@@ -58,7 +58,8 @@ the same rules as `setup_databases`:
   clear the record once the database has been repaired.
 - One applier at a time: each target database is locked with
   `GET_LOCK('mcm_update:<database>')`, waiting up to 10 minutes.
-- A file that changed after it was applied is reported and not applied again.
+- A file that changed after it was applied is reported and not applied again. Line endings are not a change: the
+  recorded `sha256` is that of the file with CRLF read as LF, and records of the CRLF or LF bytes are accepted too.
 - `USE` and `CREATE DATABASE` are not allowed in an update file.
 - The server runs each file in one transaction; the script runs it as the `mysql`
   client does. Either way **schema changes (DDL) commit immediately** and

@@ -115,12 +115,23 @@ function Read-SharedText([string]$path) {
     try { return (New-Object System.IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
 }
 
-function Get-SharedHash([string]$path) {
+# The hashes a record of an update file may hold, so that a checkout with CRLF and one with LF line endings agree. The first
+# one is recorded: the file with CRLF read as LF. The others are only accepted: the file with CRLF throughout and the file
+# as it is on disk, which earlier versions recorded.
+function Get-UpdateHashes([string]$path) {
     $stream = New-Object System.IO.FileStream($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
     try {
-        $sha = [System.Security.Cryptography.SHA256]::Create()
-        return [System.BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+        $memory = New-Object System.IO.MemoryStream
+        $stream.CopyTo($memory)
     } finally { $stream.Dispose() }
+    # ISO 8859-1 maps every byte to one character and back.
+    $latin = [System.Text.Encoding]::GetEncoding(28591)
+    $raw = $memory.ToArray()
+    $lf = $latin.GetString($raw).Replace("`r`n", "`n")
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    foreach ($bytes in @($latin.GetBytes($lf), $latin.GetBytes($lf.Replace("`n", "`r`n")), $raw)) {
+        [System.BitConverter]::ToString($sha.ComputeHash([byte[]]$bytes)).Replace('-', '').ToLowerInvariant()
+    }
 }
 
 # Lists and reads every update file of one folder; nothing is applied yet.
@@ -133,8 +144,8 @@ function Get-UpdateFiles([string]$sub) {
         $id = $_.Name.Substring(0, 14)
         if ($seen.ContainsKey($id)) { throw "Error: two files in $dir have the id ${id}: $($seen[$id]) and $($_.Name). Nothing was applied." }
         $seen[$id] = $_.Name
-        $hash = Get-SharedHash $_.FullName
-        New-Object PSObject -Property @{ Id = $id; Name = $_.Name; Path = $_.FullName; Sub = $sub; Hash = $hash }
+        $hashes = @(Get-UpdateHashes $_.FullName)
+        New-Object PSObject -Property @{ Id = $id; Name = $_.Name; Path = $_.FullName; Sub = $sub; Hash = $hashes[0]; Hashes = $hashes }
     }
 }
 
@@ -199,7 +210,7 @@ function Get-PendingUpdates([string]$db, $files) {
             }
             $file
         } else {
-            if ($hashes.ContainsKey($file.Id) -and $hashes[$file.Id] -ne $file.Hash) {
+            if ($hashes.ContainsKey($file.Id) -and $file.Hashes -notcontains $hashes[$file.Id]) {
                 Write-Warning "$($file.Path) has changed since it was applied to $db; it is not applied again."
             }
         }

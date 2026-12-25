@@ -115,8 +115,20 @@ sql_text() {
   printf "_utf8mb4 X'%s'" "$(printf '%s' "$1" | od -An -v -tx1 | tr -d ' \r\n')"
 }
 
+# The hashes a record of an update file may hold, so that a checkout with CRLF and one with LF line endings agree. The first
+# one is recorded: the file with CRLF read as LF. The others are only accepted: the file with CRLF throughout and the file
+# as it is on disk, which earlier versions recorded. "sed -z" takes the whole file as one record, "-b" keeps the CRs.
+update_hashes() {
+  local lf crlf raw
+  lf=$(LC_ALL=C sed -b -z 's/\r\n/\n/g' < "$1" | sha256sum | cut -d' ' -f1)
+  crlf=$(LC_ALL=C sed -b -z 's/\r\n/\n/g; s/\n/\r\n/g' < "$1" | sha256sum | cut -d' ' -f1)
+  raw=$(sha256sum < "$1" | cut -d' ' -f1)
+  printf '%s %s %s' "$lf" "$crlf" "$raw"
+}
+
 # Lists and reads every update file of one folder into FILES[sub] (one path per line); nothing is applied yet.
-declare -A FILES HASHES
+# HASHES[file] is the hash to record, ACCEPTED[file] every hash an earlier record may hold.
+declare -A FILES HASHES ACCEPTED
 list_updates() {
   local sub="$1" dir="$UPDATES_DIR/$1" file base id
   local -A seen=()
@@ -139,7 +151,8 @@ list_updates() {
       exit 1
     fi
     seen[$id]="$base"
-    HASHES[$file]=$(sha256sum < "$file" | cut -d' ' -f1)
+    ACCEPTED[$file]=$(update_hashes "$file")
+    HASHES[$file]="${ACCEPTED[$file]%% *}"
     FILES[$sub]+="$file"$'\n'
   done
 }
@@ -212,7 +225,7 @@ find_pending() {
         exit 1
       fi
       PENDING[$sub]+="$file"$'\n'
-    elif [[ -n "${logged[$id]:-}" && "${logged[$id]}" != "${HASHES[$file]}" ]]; then
+    elif [[ -n "${logged[$id]:-}" && " ${ACCEPTED[$file]} " != *" ${logged[$id]} "* ]]; then
       echo "Warning: $file has changed since it was applied to $db; it is not applied again." >&2
     fi
   done <<< "${FILES[$sub]}"
