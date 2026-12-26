@@ -11,7 +11,8 @@ Checks a database_updates/{world,character,auth,logs} SQL file:
   - statements are idempotent: no bare INSERT INTO (use INSERT IGNORE / REPLACE
     or ON DUPLICATE KEY UPDATE), no DROP/CREATE TABLE or CREATE INDEX without
     IF [NOT] EXISTS, no ALTER TABLE ADD/DROP COLUMN without IF [NOT] EXISTS,
-    no DROP/CREATE DATABASE without IF [NOT] EXISTS, no RENAME TABLE.
+    no DROP/CREATE DATABASE without IF [NOT] EXISTS, no RENAME TABLE;
+  - no row of a test world's overlay is written (see lab_rows.py).
 
 Exit 0 if every file passes; 1 with one line per finding otherwise.
 Usage: python check_update.py FILE_OR_DIR [...]
@@ -19,6 +20,9 @@ Usage: python check_update.py FILE_OR_DIR [...]
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lab_rows  # noqa: E402
 
 TARGET_SUFFIX = {"world": "world", "character": "characters", "auth": "logon", "logs": "logs"}
 SUFFIX_TARGET = {v: k for k, v in TARGET_SUFFIX.items()}
@@ -107,6 +111,7 @@ def check_file(path):
             problems.append(f"{p}: non-idempotent ALTER TABLE DROP COLUMN without IF EXISTS")
         if re.search(r"\bRENAME\s+TABLE\b", up):
             problems.append(f"{p}: non-idempotent RENAME TABLE")
+    problems.extend(lab_rows.check_file(p))
     return problems
 
 

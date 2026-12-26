@@ -1,7 +1,7 @@
-conditions=6704
-generic_scripts=16549
+conditions=6703
+generic_scripts=16542
 mcm_condition_map=267
-tw_script_ids=3549
-tw_conditions=5952
+tw_script_ids=3546
+tw_conditions=5951
 gossip_menu=16
 gossip_menu_option=12

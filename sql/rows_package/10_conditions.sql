@@ -4848,7 +4848,6 @@ REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9322009,-1,9322001,9322004,0,0,0);
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9322010,-1,9322001,9322005,0,0,0);
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9322011,-1,9322001,9322006,0,0,0);
-REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9400001,1,1459,0,0,0,0);
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9420001,1062,0,0,0,0,7);
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9420002,1016,62725,0,0,0,0);
 REPLACE INTO `conditions` (`condition_entry`,`type`,`value1`,`value2`,`value3`,`value4`,`flags`) VALUES (9420003,1016,10556,0,0,0,0);

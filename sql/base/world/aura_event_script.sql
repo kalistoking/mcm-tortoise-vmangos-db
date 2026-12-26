@@ -26,8 +26,6 @@ CREATE TABLE `aura_event_script` (
 LOCK TABLES `aura_event_script` WRITE;
 /*!40000 ALTER TABLE `aura_event_script` DISABLE KEYS */;
 INSERT INTO `aura_event_script` VALUES
-(1459,0,0,4710090,'L1-9 Arcane Intellect applied'),
-(1459,0,1,4710091,'L1-9 Arcane Intellect removed'),
 (4962,0,0,9100003,'Encasing Webs: apply puts the target\'s threat on Nerub\'enkan aside and drops it (boss_nerubenkan)'),
 (4962,0,1,9100004,'Encasing Webs: removal gives the threat back (boss_nerubenkan)'),
 (12098,0,0,9100005,'Sleep: apply puts the target\'s threat on Balnazzar aside and drops it (boss_dathrohan_balnazzar)'),
