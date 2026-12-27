@@ -1,0 +1,11 @@
+-- target: world
+-- migration: 20261227060000_world
+-- generated: 2026-12-27T06:00:00Z
+-- files: obsidian_drain_mana_target_cap.sql
+-- ==============================================
+-- FILE: obsidian_drain_mana_target_cap.sql
+-- ==============================================
+-- Drain Mana of the Obsidian Nullifier (26559) and Obsidian Eradicator (26457) takes at most 12 targets in Tortoise,
+-- where the spell script sets the number. Here the number comes from spell_template.
+-- Idempotent; restart the world server after it.
+UPDATE `spell_template` SET `maxAffectedTargets` = 12 WHERE `entry` IN (26457, 26559);
