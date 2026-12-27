@@ -64,8 +64,12 @@ RULES = [
     # menu 0 is the default menu: it has options and no gossip_menu row
     ("gossip_option_no_menu", "gossip_menu_option", "delete",
      "t.`menu_id` <> 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`menu_id`)", 2, None),
+    # not dead on a questgiver with quests: the menu id alone makes it show the greeting with its quest list instead of the quest window
+    # (Player::SendPreparedGossip), as in Tortoise. A scripted one opens its window itself. Script name '0' means none (cleared further down).
     ("go_questgiver_no_menu", "gameobject_template", "zero",
-     "t.`type` = 2 AND t.`data3` > 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`data3`)", 63, "t.`data3` = 0"),
+     "t.`type` = 2 AND t.`data3` > 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`data3`) AND NOT (t.`script_name` IN ('', '0') AND "
+     "(EXISTS (SELECT 1 FROM `gameobject_questrelation` q WHERE q.`id` = t.`entry`) OR "
+     "EXISTS (SELECT 1 FROM `gameobject_involvedrelation` q WHERE q.`id` = t.`entry`)))", 59, "t.`data3` = 0"),
     ("go_goober_no_menu", "gameobject_template", "zero",
      "t.`type` = 10 AND t.`data19` > 0 AND NOT EXISTS (SELECT 1 FROM `gossip_menu` m WHERE m.`entry` = t.`data19`)", 0, "t.`data19` = 0"),
     ("creature_no_menu", "creature_template", "zero",

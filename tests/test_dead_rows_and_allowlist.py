@@ -45,6 +45,11 @@ class DeadRows(unittest.TestCase):
         pred = dict((r[0], r[3]) for r in m.RULES)["gossip_option_no_menu"]
         self.assertIn("t.`menu_id` <> 0", pred)
 
+    def test_a_questgiver_object_with_quests_keeps_its_menu_id(self):
+        pred = dict((r[0], r[3]) for r in m.RULES)["go_questgiver_no_menu"]
+        for part in ("`gameobject_questrelation`", "`gameobject_involvedrelation`", "t.`script_name` IN ('', '0')"):
+            self.assertIn(part, pred)
+
     def test_a_delete_rule_never_reads_its_own_table_outside_a_derived_table(self):
         # MariaDB error 1093: DELETE FROM t ... WHERE ... (SELECT .. FROM t ..) is refused unless the read is a derived table
         for name, table, kind, pred, _l, _z in m.RULES:

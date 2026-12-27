@@ -10,7 +10,7 @@ core and listed with a reason in `tools/db/boot_allowlist.tsv`. The core is unto
 |---|---|---|---|
 | creature_movement path for a nonexistent creature guid | 314 | raw Tortoise rows (17 guids), vm_world has none | dead_rows `movement_orphan_guid` |
 | npc_trainer rows of a creature without the trainer flag | 66 (1547 rows) | raw Tortoise | `trainer_without_flag` |
-| gameobject gossip_menu_id for a nonexistent menu | 63 | raw Tortoise | `go_questgiver_no_menu` (data3 = 0) |
+| gameobject gossip_menu_id for a nonexistent menu | 63 | raw Tortoise | `go_questgiver_no_menu` (data3 = 0) for 59. The other 4 (148498, 148836, 175927, 2020168) have quests and no script: the id makes them show the greeting with the quest list, so it stays. The core logs this line only in strict mode (`LogFilter_DbStrictedCheck = 0`), as Tortoise's does |
 | creature gossip_menu_id for a nonexistent menu | 4 | raw | `creature_no_menu` |
 | gossip menu option for a nonexistent menu | 2 | raw | `gossip_option_no_menu` |
 | trap GO missing / not a trap | 31 + 1 | raw | `go_*_no_trap`, `go_focus_trap_not_a_trap` (link = 0) |
