@@ -1,0 +1,12 @@
+-- target: world
+-- migration: 20261227020000_world
+-- generated: 2026-12-27T02:00:00Z
+-- files: poisonous_blood_tick.sql
+-- ==============================================
+-- FILE: poisonous_blood_tick.sql
+-- ==============================================
+-- Poisonous Blood (24320), the cloud a Son of Hakkar leaves on death: it lasts 3 s and has no tick period. Tortoise lets
+-- such an aura tick on every update, so whoever stands in the cloud is poisoned (24321) at once. This core gives a period
+-- of 0 a default of 5 s, so the cloud was gone before its first tick. A period of 1 ms ticks on every update.
+-- Idempotent; restart the world server after it.
+UPDATE `spell_effect_mod` SET `EffectAmplitude` = 1 WHERE `Id` = 24320 AND `EffectIndex` = 0 AND `EffectAmplitude` = -1;
