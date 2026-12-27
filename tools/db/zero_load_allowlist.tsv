@@ -13,3 +13,4 @@ Loaded 0 (string templates|additional Custom Texts data)\b.*`custom_texts`	torto
 Loaded 0 (alliance|horde) only vendor items	tortoise_empty	bots: npc_vendor has no row for the six rank vendors the list is built from, in Tortoise either (they sell from templates)
 Loaded 0 Escort Creature Data	rows_replaced	the only row (creature 9023) is deleted by the rows package of mod-blackrock-depths, which carries the escort as rows; a rows world is rightly empty
 Loaded 0 script definitions \[areatrigger_scripts\]	tortoise_empty	Tortoise has no areatrigger_scripts table; no areatrigger_template row has a script_id
+Loaded 0 gameobject (use generic scripts|spawn states)\b	rows_replaced	Tortoise has neither table; MCM's rows stand in for C++ and are filled only by the modules' .rows.sql files (20261226090000 and 20261226120000 took them out of the base), so a world with the C++ scripts is rightly empty
