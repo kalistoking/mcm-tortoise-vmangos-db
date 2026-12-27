@@ -88,8 +88,22 @@ def classify_lines(lines, rules):
 ZERO_LOAD_RE = re.compile(r"\bLoaded 0\b|>>.*\bis empty\b")
 
 
+# The core prints the same count line for every script table; only the header
+# above it names the table.
+SCRIPT_TABLE_RE = re.compile(r"\b(\w+_scripts) :\s*$")
+
+
 def zero_load_lines(lines):
-    return [ln for ln in lines if ZERO_LOAD_RE.search(ln)]
+    found, table = [], ""
+    for ln in lines:
+        header = SCRIPT_TABLE_RE.search(ln)
+        if header:
+            table = header.group(1)
+        if ZERO_LOAD_RE.search(ln):
+            if table and "Loaded 0 script definitions" in ln:
+                ln = f"{ln} [{table}]"
+            found.append(ln)
+    return found
 
 
 STOCK_ALLOW_LIST = Path(__file__).with_name("stock_boot_allowlist.tsv")
