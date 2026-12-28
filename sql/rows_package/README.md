@@ -10,7 +10,7 @@ No Turtle database is needed to apply them. The module's own mechanism files (00
 - **Apply** (to a fresh copy of the base, once): `python <core>/modules/mod-tortoise-db-scripts/sql/import/apply.py --db p5fresh --package-dir <this directory> --host 127.0.0.1 --port 3306 --user mangos --password ...`
   It verifies the MD5SUMS of both directories, applies the files in order and compares conditions / generic_scripts / mcm_condition_map with `EXPECTED.txt` (6703 / 16542 / 267). `tw_ids.txt` lists the Turtle-layer script ids (3546) and condition entries (5951) for the audit (`--tw-ids-file`); the clean-base rows outside it are upstream's, not the package's.
 - **Content version:** `91_content_version.sql` creates `mcm_content_version(package, version, numbering_version)` with the row ('rows', 1, 1). The module expects version 1 and logs a warning when the table is missing and an error when the version differs. Raise it together with the module constant.
-- **Regenerate** after every change of the import (maintainers, needs the Turtle DB): run the generators of the core's `modules/mod-tortoise-db-scripts/tools` with `--out` (or `MCM_ROWS_PACKAGE_DIR`) set to this directory, then rewrite `MD5SUMS.txt` and commit. Files 40-62 other than the generated ones (47 rows, 48, 49-54, 57-59) are written by hand or by tools of this repository (`tools/db/package_fixups.py`).
+- **Changes:** the files generated from the import are rebuilt by the maintainers (this needs the Turtle database; the generators are not part of this repository or of the core). Files 47 (rows), 48, 49-54 and 57-59 are maintained separately from that generation. After any change, rewrite `MD5SUMS.txt` and commit.
 
 ## 63 to 66: only what no module carries (converted world only)
 
